@@ -118,7 +118,7 @@ if(bform){
     var guests=st.ad+' '+plural(st.ad,'взрослый','взрослых','взрослых')+(st.ch?', '+st.ch+' '+plural(st.ch,'ребёнок','ребёнка','детей'):'');
     var pet=$('#pet').checked,car=$('#car').checked,meal=o.meal===2?'завтрак и обед':'завтрак';
     $('#sRoom').innerHTML='<a href="'+o.slug+'.html">№ '+o.id+' · '+o.s+'</a>';
-    $('#sDates').textContent=short(a)+' — '+short(b)+', '+nt;
+    var yy=a.getFullYear()!==b.getFullYear();$('#sDates').textContent=short(a)+(yy?' '+a.getFullYear():'')+' — '+short(b)+(yy?' '+b.getFullYear():'')+', '+nt;
     $('#sGuests').textContent=guests;
     $('#sMeal').textContent=meal+' в цене';
     $('#sPetRow').hidden=!pet;$('#sCarRow').hidden=!car;
