@@ -431,3 +431,11 @@ a.cc:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .hero .rv,.ph-hero .rv{opacity:1;transform:none;transition:none;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
 .hero .rv.d1,.ph-hero .rv.d1{animation-delay:.08s}.hero .rv.d2,.ph-hero .rv.d2{animation-delay:.16s}.hero .rv.d3,.ph-hero .rv.d3{animation-delay:.24s}
+
+/* правки после проверки */
+[id]{scroll-margin-top:96px}
+.ticker div{gap:0}.ticker span{padding-right:40px}
+.slide-nav .zoom{font-size:22px;line-height:1}
+.slide-main{cursor:zoom-in}
+.err{color:var(--rose);font-size:13px;font-weight:600}
+.field input[aria-invalid=true]{border-color:var(--rose)}
