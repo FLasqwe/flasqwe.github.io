@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cormorant-600n-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=1796759870">
+<link rel="stylesheet" href="css/site.css?v=1796763064">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -96,7 +96,7 @@
  <div class="phead-bg"><img src="img/m1.jpg" alt="" fetchpriority="high" width="1800" height="1350"></div>
  <div class="wrap">
   <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span>Бронирование</span></nav>
-  <span class="eyebrow">Напрямую у хозяйки · без комиссии</span>
+  <span class="eyebrow">Напрямую у хозяйки · без комиссии и предоплаты</span>
   <h1>Соберите заявку <em>за минуту</em></h1>
   <p class="lead">Выберите даты и гостей — мы составим сообщение, а вы отправите его Оксане в удобный мессенджер. Она подтвердит наличие и назовёт точную цену.</p>
  </div>
@@ -114,10 +114,10 @@
    <div class="fld"><label for="f-room">Номер</label><select id="f-room" name="room"><option value="any">Любой свободный</option><option value="1">№1 · 40 м² · до 5 гостей</option><option value="2">№2 · 36 м² · две кровати</option><option value="3">№3 · 36 м² · вид на горы</option><option value="4">№4 · 38 м² · рабочий стол</option></select></div>
    <fieldset class="fld"><legend>Машин</legend><div class="step" data-k="car"><button type="button" aria-label="Меньше машин">−</button><output aria-live="polite">1</output><button type="button" aria-label="Больше машин">+</button></div></fieldset>
    <p class="note full fld" id="f-hint" style="color:var(--gold2);font-weight:600"></p>
-   <label class="check full"><input type="checkbox" id="f-late" name="late"><span><b>Приедем поздно вечером или ночью</b><br><span class="note">Ключ будет ждать в ячейке — документы и оплату нужно прислать заранее</span></span></label>
+   <label class="check full"><input type="checkbox" id="f-late" name="late"><span><b>Приедем поздно вечером или ночью</b><br><span class="note">Заселитесь сами по кодам — документы и оплату нужно прислать заранее</span></span></label>
    <div class="late full" id="late-box" hidden>
     <b>Как пройдёт поздний заезд</b>
-    <ol><li>Оксана подтвердит бронь и попросит заранее прислать документы и оплату.</li><li>Оформит заселение до вашего приезда — откладывать его до утра нельзя.</li><li>Пришлёт инструкцию: как заехать во двор и открыть ячейку с ключом.</li></ol>
+    <ol><li>Оксана подтвердит бронь и попросит заранее прислать документы и оплату.</li><li>Оформит заселение до вашего приезда — откладывать его до утра нельзя.</li><li>Пришлёт коды — и вы спокойно заедете сами, в любое время ночи.</li></ol>
    </div>
    <div class="fld full"><label for="f-name">Как к вам обращаться</label><input type="text" id="f-name" name="name" autocomplete="given-name" maxlength="40" placeholder="Имя"></div>
    <div class="fld full"><label for="f-note">Пожелания</label><textarea id="f-note" name="note" maxlength="300" placeholder="Например: две раздельные кровати, ранний заезд, нужны отчётные документы"></textarea></div>
@@ -151,9 +151,10 @@
  <div class="wrap">
   <div class="sec-head rv"><span class="eyebrow">Частые вопросы</span><h2>Перед тем как <em>бронировать</em></h2></div>
   <div class="faq rv">
-   <details><summary>Можно ли заселиться ночью?</summary><p>Да, по брони. Предупредите, что приедете поздно, и заранее пришлите хозяйке документы и оплату — она оформит заселение до вашего приезда и отправит инструкцию. Ключ будет ждать вас в ячейке.</p></details>
-   <details><summary>Когда оформляют документы?</summary><p>Сразу при заселении: хозяйка обязана поставить гостей на учёт без промедления, поэтому отложить оформление до утра нельзя. Днём вы заходите в номер, не дожидаясь хозяйки, и следом она оформляет документы. При позднем заезде всё делается заранее.</p></details>
-   <details><summary>Можно ли приехать без брони?</summary><p>Позвоните по номеру <a href="tel:+79283233610">+7 928 323-36-10</a>: если есть свободная студия, Оксана приедет и заселит вас лично. Бесконтактное заселение доступно только для гарантированных броней.</p></details>
+   <details><summary>Можно ли заселиться ночью?</summary><p>Да. Договоритесь с хозяйкой и заранее пришлите документы и оплату — она оформит заселение до вашего приезда и отправит коды. Вы спокойно заедете сами, хоть в три часа ночи.</p></details>
+   <details><summary>Когда оформляют документы?</summary><p>Сразу при заселении: хозяйка обязана поставить гостей на учёт без промедления, поэтому отложить оформление до утра нельзя. Днём Оксана встречает вас и оформляет на месте. При ночном заезде всё делается заранее.</p></details>
+   <details><summary>Можно ли приехать без брони?</summary><p>Да, позвоните по номеру <a href="tel:+79283233610">+7 928 323-36-10</a> — даже если вы уже стоите у ворот. Днём Оксана приедет и заселит вас лично. Ночью договоритесь по телефону: вы присылаете документы и оплату, хозяйка — коды, и вы заселяетесь сами.</p></details>
+   <details><summary>Нужна ли предоплата?</summary><p>При брони напрямую — нет. Оплата при заселении любым удобным способом. Если приезжаете ночью, оплату и документы нужно прислать заранее.</p></details>
    <details><summary>Где оставить машину?</summary><p>Во дворе отеля — закрытая огороженная парковка рядом с номерами, бесплатно. Заезд асфальтированный, прямо с трассы. Если машин несколько — предупредите заранее.</p></details>
    <details><summary>Не шумно ли у трассы?</summary><p>Гости пишут, что в номере тихо и дорога не мешает спать — даже с открытым окном. Утром после восьми движение слышно, если окно открыто.</p></details>
    <details><summary>Сколько человек помещается в номере?</summary><p>В студиях №2, №3 и №4 — до четырёх гостей (двуспальная кровать и раскладной диван), в студии №1 — до пяти. Большой компании можно занять несколько номеров рядом.</p></details>
@@ -172,7 +173,7 @@
    <div>
     <div class="ftr-brand">
      <a class="ftr-badge" href="index.html" aria-label="Мини-отель «Подкумок» — на главную"><img src="img/logo-badge.webp" alt="Логотип мини-отеля «Подкумок»: дом у реки на фоне гор" width="132" height="132" loading="lazy"></a>
-     <div><b class="ftr-slogan">Уют в каждой детали</b><p>Четыре студии с кухней и террасой у трассы на Кисловодск. Закрытая парковка у двери, заселение по брони — в любое время суток.</p></div>
+     <div><b class="ftr-slogan">Уют в каждой детали</b><p>Четыре студии с кухней и террасой у трассы на Кисловодск. Закрытая парковка у двери, заселение в любое время суток.</p></div>
     </div>
    </div>
    <div>
@@ -215,6 +216,6 @@
  <div class="lb-c" aria-live="polite"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/site.js?v=1796759870"></script>
+<script src="js/site.js?v=1796763064"></script>
 </body>
 </html>
