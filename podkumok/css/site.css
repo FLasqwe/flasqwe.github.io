@@ -74,8 +74,8 @@ em{font:500 italic 1.06em/1 var(--serif);color:var(--gold2)}
 .hdr.scrolled{border-color:var(--line);box-shadow:0 6px 24px -18px rgba(22,33,46,.5)}
 .hdr-in{display:flex;align-items:center;gap:18px;height:72px}
 .logo{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none;min-width:0}
-.logo-mark{width:42px;height:42px;border-radius:12px;background:var(--night);color:var(--gold);display:grid;place-items:center;flex:none}
-.logo-mark svg{width:26px;height:26px;stroke-width:1.7}
+.logo-mark{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--card),0 5px 14px -7px rgba(22,33,46,.6);transition:transform .35s}
+.logo:hover .logo-mark{transform:rotate(-8deg) scale(1.04)}
 .logo b{display:block;font:600 25px/1 var(--serif);letter-spacing:.005em}
 .logo small{display:block;font:500 11px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px}
 .nav{display:flex;gap:2px;margin-left:auto}
@@ -100,7 +100,7 @@ em{font:500 italic 1.06em/1 var(--serif);color:var(--gold2)}
   .mnav .btns{margin-top:22px}.mnav .btn{flex:1 1 150px}
   body.lock{overflow:hidden}
 }
-@media(max-width:340px){.logo small{display:none}.logo b{font-size:22px}.logo-mark{width:38px;height:38px}}
+@media(max-width:340px){.logo small{display:none}.logo b{font-size:22px}.logo-mark{width:40px;height:40px}}
 
 /* герой */
 .hero{position:relative;color:#fff;background:var(--night);isolation:isolate;overflow:hidden}
@@ -175,10 +175,10 @@ em{font:500 italic 1.06em/1 var(--serif);color:var(--gold2)}
 .split-txt p+p{margin-top:14px}
 .split-txt .lead{margin:16px 0 0}
 .split-txt .btns,.split-txt .link{margin-top:26px}
-.duo{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:end}
+.duo{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:end}
 .duo img{width:100%;height:100%;object-fit:cover;border-radius:var(--r);box-shadow:var(--sh)}
-.duo img:first-child{aspect-ratio:4/5}.duo img:last-child{aspect-ratio:3/4;margin-bottom:-28px}
-@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split.rev>:first-child{order:0}.duo img:last-child{margin-bottom:0}}
+.duo img:nth-child(1){aspect-ratio:4/5}.duo img:nth-child(2){aspect-ratio:3/4;margin-bottom:-28px}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split.rev>:first-child{order:0}.duo img:nth-child(2){margin-bottom:0}}
 .ticks{display:grid;gap:11px;margin-top:22px}
 .ticks li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
 .ticks svg{color:var(--pine);margin-top:3px;width:20px;height:20px}
@@ -394,7 +394,6 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 /* подвал */
 .ftr{background:#0f1823;color:#b4bfcb;padding:clamp(40px,6vw,64px) 0 26px;font-size:15.5px}
 .ftr-g{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:clamp(22px,4vw,56px)}
-.ftr .logo b{color:#fff}.ftr .logo-mark{background:rgba(255,255,255,.08)}
 .ftr h4{margin:0 0 12px;font:600 13px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#fff}
 .ftr a{text-decoration:none}.ftr a:hover{color:#fff}
 .ftr li{padding:4px 0}
@@ -421,3 +420,102 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .phead h1 em{display:block}
 .logo small i{font-style:normal}
 @media(max-width:400px){.logo small i{display:none}}
+
+/* ===== правки 08.12: логотип заказчицы, сценарии заселения, быстрые даты ===== */
+
+/* печать-логотип на фото «Об отеле» */
+.duo .seal{position:absolute;right:clamp(2px,1.6vw,20px);top:clamp(-30px,-2.4vw,-22px);width:clamp(84px,13vw,158px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:50%;margin:0;box-shadow:0 12px 28px -12px rgba(22,33,46,.6);transform:rotate(9deg)}
+.js .duo.rv .seal{opacity:0;transform:rotate(-24deg) scale(.55);transition:transform .75s cubic-bezier(.2,1.6,.4,1) .5s,opacity .3s .5s}
+.js .duo.rv.in .seal{opacity:1;transform:rotate(9deg)}
+
+/* лента «Уют в каждой детали» */
+.cozy{background:var(--sand);border-bottom:1px solid var(--line);padding:16px 0;overflow:hidden}
+.cozy-in{display:flex;align-items:center;gap:clamp(16px,3vw,36px)}
+.cozy-t{display:flex;align-items:center;gap:12px;flex:none;font:500 italic clamp(23px,2.6vw,29px)/1.1 var(--serif);color:var(--ink);white-space:nowrap}
+.cozy-t img{width:40px;height:40px;border-radius:50%;flex:none}
+.cozy-win{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.cozy-track{display:flex;width:max-content;animation:mq 52s linear infinite}
+.cozy-win:hover .cozy-track{animation-play-state:paused}
+.cozy-track ul{display:flex;flex:none}
+.cozy-track li{display:flex;align-items:center;white-space:nowrap;font:550 15.5px/1.2 var(--sans);color:var(--ink2)}
+.cozy-track li::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);margin:0 18px;flex:none}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(max-width:700px){.cozy-in{flex-direction:column;align-items:stretch;gap:12px}.cozy-win{flex:none}}
+@media(prefers-reduced-motion:reduce){.cozy-track{display:block;width:auto}.cozy-track ul{flex-wrap:wrap;row-gap:10px}.cozy-track ul[aria-hidden]{display:none}.cozy-win{-webkit-mask-image:none;mask-image:none}}
+
+/* сценарии заселения */
+.modes-tabs{display:none;gap:6px;padding:6px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);margin-bottom:clamp(22px,3vw,34px)}
+.js .modes-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.modes-tabs button{display:flex;align-items:center;gap:12px;min-width:0;min-height:62px;padding:11px 16px;border-radius:16px;text-align:left;color:#dfe6ee;transition:background .2s,color .2s}
+.modes-tabs button svg{width:24px;height:24px;color:var(--gold);transition:color .2s}
+.modes-tabs button span{display:block;min-width:0;font:650 16.5px/1.2 var(--sans)}
+.modes-tabs button small{display:block;margin-top:3px;font:500 13px/1.25 var(--sans);opacity:.72}
+.modes-tabs button:hover{background:rgba(255,255,255,.09)}
+.modes-tabs button[aria-selected="true"]{background:var(--gold);color:var(--night)}
+.modes-tabs button[aria-selected="true"] svg{color:var(--night)}
+.modes-tabs button[aria-selected="true"] small{opacity:.82}
+.modes-tabs button:focus-visible{outline-offset:2px;border-radius:16px}
+@media(max-width:760px){.js .modes-tabs{grid-template-columns:minmax(0,1fr)}.modes-tabs button{min-height:56px}}
+.modes-panel[hidden]{display:none}
+.modes-panel+.modes-panel{margin-top:44px}
+.js .modes-panel+.modes-panel{margin-top:0}
+.js .modes-panel{animation:up .45s both}
+.modes-panel:focus-visible{outline-offset:10px}
+.modes-lead{font-size:clamp(16.5px,1.9vw,19px);line-height:1.55;color:#c5cfdb;max-width:68ch;margin-bottom:clamp(24px,3vw,34px)}
+.modes-lead b{color:#fff}
+.modes-cta{margin-top:clamp(24px,3vw,34px)}
+.steps a{color:var(--gold);font-weight:600;text-decoration:none;white-space:nowrap}
+.steps a:hover{text-decoration:underline}
+@media(min-width:861px){.steps.s3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.law{display:flex;gap:16px;align-items:flex-start;margin-top:clamp(30px,4vw,48px);padding:clamp(18px,2.6vw,26px);border-radius:var(--r);background:rgba(226,167,31,.1);border:1px solid rgba(226,167,31,.36)}
+.law-i{width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--night);display:grid;place-items:center;flex:none}
+.law-i svg{width:24px;height:24px}
+.law h3{margin-bottom:6px}
+.law p{font-size:16px;color:#d3dbe4;max-width:80ch}
+@media(max-width:440px){.law{flex-direction:column;gap:12px}.modes-cta .btn{width:100%}}
+
+/* ссылка «подробнее» в карточке и в заявке */
+.more{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding-bottom:2px;border-bottom:1.5px solid var(--gold);font:600 15px/1.25 var(--sans);text-decoration:none;color:var(--ink)}
+.more:hover{color:var(--gold2)}
+.more svg{width:16px;height:16px;transition:transform .15s}
+.more:hover svg{transform:translateX(3px)}
+.sum .more{color:#fff}
+.sum .more:hover{color:var(--gold)}
+
+/* маленькая кнопка (скопировать адрес) */
+.mini{display:inline-flex;align-items:center;gap:7px;margin-top:10px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:600 14px/1.2 var(--sans);transition:border-color .15s}
+.mini:hover{border-color:var(--ink)}
+.mini svg{width:16px;height:16px;color:var(--gold2)}
+
+/* форма: быстрые даты и поздний заезд */
+.form>.full{grid-column:1/-1}
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.quick>span{font:600 14px/1.2 var(--sans);color:var(--ink2);margin-right:2px}
+.quick .chip{min-height:44px;padding:8px 14px;font-size:14.5px;transition:background .15s,border-color .15s,color .15s}
+.quick .chip[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.late{background:var(--sand);border-radius:var(--r2);padding:16px 18px;font-size:15px;line-height:1.5;animation:up .35s both}
+.late[hidden]{display:none}
+.late b{display:block;margin-bottom:10px;font-size:15.5px}
+.late ol{counter-reset:l;display:grid;gap:9px}
+.late li{counter-increment:l;position:relative;padding-left:32px;color:var(--ink2)}
+.late li::before{content:counter(l);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--night);font:700 12.5px/22px var(--sans);text-align:center}
+.sum dl div[hidden]{display:none}
+.faq p a{font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--gold);white-space:nowrap}
+
+/* подвал с логотипом */
+.ftr-brand{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-start}
+.ftr-brand>div{flex:1 1 210px;min-width:0}
+.ftr-badge{flex:none;display:block;border-radius:50%;transition:transform .45s}
+.ftr-badge:hover{transform:rotate(-7deg) scale(1.03)}
+.ftr-badge img{width:132px;height:132px;border-radius:50%}
+.ftr-slogan{display:block;font:500 italic 27px/1.1 var(--serif);color:#fff}
+.ftr .ftr-brand p{margin-top:10px}
+
+/* живой фон героя и плавные переходы между страницами */
+@keyframes kb{from{transform:scale(1.08)}to{transform:none}}
+.hero-bg img{animation:kb 14s ease-out both}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+.hdr{view-transition-name:hdr}
+.mbar{view-transition-name:mbar}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

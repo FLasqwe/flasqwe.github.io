@@ -111,6 +111,46 @@
     });
   }
 
+  /* кнопки «скопировать» */
+  $$('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      copy(b.getAttribute('data-copy')).then(function () { say(b.getAttribute('data-ok') || 'Скопировано'); }, function () { say('Не получилось скопировать'); });
+    });
+  });
+
+  /* сценарии заселения: вкладки */
+  $$('[data-modes]').forEach(function (box) {
+    var tabs = $$('[role="tab"]', box);
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+    function pick(i, focus) {
+      tabs.forEach(function (t, k) { var on = k === i; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; panels[k].hidden = !on; });
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { pick(i); });
+      t.addEventListener('keydown', function (e) {
+        var n = tabs.length, to = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = (i + 1) % n;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = (i + n - 1) % n;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = n - 1;
+        if (to >= 0) { e.preventDefault(); pick(to, true); }
+      });
+    });
+    /* ссылка вида udobstva.html#zaezd-nochyu открывает нужную вкладку */
+    function fromHash() {
+      var id = location.hash.slice(1), i = -1;
+      panels.forEach(function (p, k) { if (id && p.id === id) i = k; });
+      if (i < 0) return false;
+      pick(i);
+      var sec = box.closest('section') || box;
+      setTimeout(function () { sec.scrollIntoView(); }, 60);
+      return true;
+    }
+    if (!fromHash()) pick(0);
+    window.addEventListener('hashchange', fromHash);
+  });
+
   /* бронирование */
   var form = $('#bform');
   if (form) {
@@ -128,10 +168,45 @@
     var addDays = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };
     fin.min = iso(today); fout.min = iso(addDays(today, 1));
 
-    /* номер из ссылки ?room=2 */
-    var q = /[?&]room=([1-4])/.exec(location.search); if (q) room.value = q[1];
-
     var cnt = { ad: 2, ch: 0, car: 1 }, lim = { ad: [1, 10], ch: [0, 6], car: [0, 4] };
+
+    /* заявка переживает переход на другие страницы сайта и обратно (в пределах вкладки) */
+    var KEY = 'podkumok-zayavka', ready = false;
+    function save() {
+      if (!ready) return;
+      try { sessionStorage.setItem(KEY, JSON.stringify({ i: fin.value, o: fout.value, c: cnt, r: room.value, l: late.checked, n: name.value, t: note.value })); } catch (e) { /* хранилище недоступно — не страшно */ }
+    }
+    try {
+      var st = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (st) {
+        var si = parse(st.i), so = parse(st.o);
+        if (si && so && si >= today && so > si) { fin.value = st.i; fout.value = st.o; }
+        ['ad', 'ch', 'car'].forEach(function (k) { var v = st.c && st.c[k]; if (v === +v && v >= lim[k][0] && v <= lim[k][1]) cnt[k] = v; });
+        if (ROOMS[st.r]) room.value = st.r;
+        late.checked = !!st.l;
+        name.value = String(st.n || '').slice(0, 40); note.value = String(st.t || '').slice(0, 300);
+      }
+    } catch (e) { /* повреждённые данные — начинаем с чистой формы */ }
+
+    /* номер и поздний заезд из ссылки: ?room=2, ?late=1 */
+    var q = /[?&]room=([1-4])/.exec(location.search); if (q) room.value = q[1];
+    if (/[?&]late=1/.test(location.search)) late.checked = true;
+
+    /* быстрый выбор дат */
+    function quick(k) {
+      var a = today, n = 1, wd = today.getDay(); /* 0 — воскресенье, 6 — суббота */
+      if (k === 'tomorrow') a = addDays(today, 1);
+      if (k === 'weekend') { if (wd === 6) a = today; else { a = addDays(today, (5 - wd + 7) % 7); n = 2; } }
+      return [iso(a), iso(addDays(a, n))];
+    }
+    var qb = $$('[data-quick]');
+    qb.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = quick(b.getAttribute('data-quick'));
+        fin.value = d[0]; fout.min = d[0]; fout.value = d[1];
+        update();
+      });
+    });
     $$('.step').forEach(function (s) {
       var k = s.getAttribute('data-k'), out = $('output', s), bs = $$('button', s);
       function draw() { out.textContent = cnt[k]; bs[0].disabled = cnt[k] <= lim[k][0]; bs[1].disabled = cnt[k] >= lim[k][1]; }
@@ -159,6 +234,9 @@
       $('#s-nights').textContent = nights ? nights + ' ' + plural(nights, 'ночь', 'ночи', 'ночей') : '—';
       $('#s-guests').textContent = cnt.ad + ' ' + plural(cnt.ad, 'взрослый', 'взрослых', 'взрослых') + (cnt.ch ? ' + ' + cnt.ch + ' ' + plural(cnt.ch, 'ребёнок', 'ребёнка', 'детей') : '');
       $('#s-room').textContent = r.n;
+      $('#s-arr').hidden = !late.checked;
+      $('#late-box').hidden = !late.checked;
+      qb.forEach(function (x) { var d = quick(x.getAttribute('data-quick')); x.setAttribute('aria-pressed', fin.value === d[0] && fout.value === d[1]); });
       $('#s-total').textContent = nights ? '≈ ' + money(nights * PMIN * rooms) + ' – ' + money(nights * PMAX * rooms) + ' ₽' : 'от ' + money(PMIN) + ' ₽ за ночь';
 
       var L = ['Здравствуйте! Хочу забронировать номер в мини-отеле «Подкумок».'];
@@ -166,13 +244,14 @@
       L.push('Гости: ' + $('#s-guests').textContent);
       L.push('Номер: ' + (room.value === 'any' ? 'любой свободный' : r.n) + (rooms > 1 ? ' (нужно номеров: ' + rooms + ')' : ''));
       if (cnt.car) L.push('Машин: ' + cnt.car);
-      if (late.checked) L.push('Приедем поздно — нужно бесконтактное заселение');
+      if (late.checked) L.push('Приедем поздно вечером или ночью — документы и оплату пришлём заранее');
       if (note.value.trim()) L.push('Пожелания: ' + note.value.trim());
       if (name.value.trim()) L.push('Меня зовут ' + name.value.trim());
       L.push('Подскажите, пожалуйста, свободно ли и какая будет цена?');
       msg = L.join('\n');
       $('#s-msg').textContent = msg;
       $('#b-wa').href = 'https://wa.me/79283233610?text=' + encodeURIComponent(msg);
+      save();
       return errs.length === 0 && nights > 0;
     }
     ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, update); });
@@ -190,6 +269,6 @@
     $('#b-copy').addEventListener('click', function () {
       update(); copy(msg).then(function () { say('Текст заявки скопирован'); }, function () { say('Не получилось скопировать — выделите текст вручную'); });
     });
-    update();
+    update(); ready = true;
   }
 })();
