@@ -7,7 +7,7 @@ var NB=' ';
 /* блоки ниже первого экрана появляются при прокрутке */
 (function(){
   if(CALM||!('IntersectionObserver' in window))return;
-  var vh=window.innerHeight,list=$$('.sec-h,.duo>*,.way,.mini,.trip,.rev,.steps3>li,.faq>details,.ask-in,.route,.wide,.season,.pcard,.notebox').filter(function(e){return !e.closest('.rv')&&e.getBoundingClientRect().top>vh});
+  var vh=window.innerHeight,list=$$('.sec-h,.duo>*,.way,.mini,.trip,.rev,.steps3>li,.faq>details,.ask-in,.route,.wide,.season,.pcard,.notebox,.feat,.day-it,.hosts>*').filter(function(e){return !e.closest('.rv')&&e.getBoundingClientRect().top>vh});
   var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;var e=en.target;io.unobserve(e);e.classList.add('in');
     setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--d')},1100)})},{rootMargin:'0px 0px -6% 0px'});
   list.forEach(function(e){var k=0,p=e.previousElementSibling;while(p&&k<4){k++;p=p.previousElementSibling}
@@ -22,12 +22,12 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 /* меню на телефоне */
 var menu=$('#menu'),burger=$('#burger'),scrim=$('#scrim');
-function pageInert(o){[$('main'),$('.ftr'),$('#mbar')].forEach(function(n){if(n)n.inert=o})}
+function pageInert(o){[$('main'),$('.ftr'),$('#mbar'),$('#dock')].forEach(function(n){if(n)n.inert=o})}
 function menuToggle(o,keep){menu.classList.toggle('open',o);scrim.classList.toggle('on',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Закрыть меню':'Открыть меню');document.body.classList.toggle('lock',o);pageInert(o);if(!o&&!keep)burger.focus()}
 burger.onclick=function(){menuToggle(!menu.classList.contains('open'))};
 scrim.onclick=function(){menuToggle(false,true)};
 $$('a',menu).forEach(function(a){a.addEventListener('click',function(){menuToggle(false,true)})});
-addEventListener('resize',function(){if(innerWidth>940&&menu.classList.contains('open'))menuToggle(false,true)});
+addEventListener('resize',function(){if(innerWidth>1120&&menu.classList.contains('open'))menuToggle(false,true)});
 
 /* просмотр фотографий */
 var lb=$('#lb'),lbImg=$('#lbImg'),lbCap=$('#lbCap'),lbCnt=$('#lbCnt'),lbSet=[],lbI=0,lbRet=null;
@@ -66,8 +66,8 @@ $$('.hgal').forEach(function(g){
 
 /* обложка главной: три фото, переключаются сами и по кнопкам */
 (function(){
-  var sl=$$('.hero-slides img'),tabs=$$('#heroTabs button'),card=$('.hero-card');
-  if(sl.length<2)return;
+  var sl=$$('.hero-slides img'),tabs=$$('#heroTabs button'),card=$('.hero');
+  if(sl.length<2||!card)return;
   var i=0,timer=null,auto=!CALM,held=false;
   function show(k){i=(k+sl.length)%sl.length;sl.forEach(function(s,n){s.classList.toggle('on',n===i)});tabs.forEach(function(b,n){b.setAttribute('aria-pressed',n===i)})}
   function stop(){clearInterval(timer);timer=null}
@@ -76,6 +76,13 @@ $$('.hgal').forEach(function(g){
   card.addEventListener('mouseenter',function(){held=true;stop()});card.addEventListener('mouseleave',function(){held=false;play()});
   card.addEventListener('focusin',function(){held=true;stop()});card.addEventListener('focusout',function(){held=false;play()});
   play();
+})();
+
+/* значки связи сбоку: там, где сбоку нет свободного поля, появляются после первого экрана, чтобы не закрывать форму */
+(function(){
+  var d=$('#dock'),q=$('#quick');if(!d)return;
+  function upd(){d.classList.toggle('show',innerWidth>=1400||!q||q.getBoundingClientRect().bottom<innerHeight-d.offsetHeight-44)}
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
 })();
 
 /* длинные отзывы: свернуть и раскрыть */
@@ -109,16 +116,23 @@ function tween(el,from,to){
     el.textContent=money(k<1?Math.round((from+(to-from)*k)/100)*100:to);if(k<1)requestAnimationFrame(f)});
 }
 
-/* график цен по месяцам */
+/* подбор: ползунок гостей и график цен по месяцам */
 (function(){
   var se=$('#season');if(!se)return;
-  var sbs=$$('.sb',se),seP=$('#seP'),seW=$('#seW'),seM=$('#seM'),cur=0;
-  function pick(b,quiet){sbs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});var p=+b.dataset.p;
-    seM.textContent='Номер в'+NB+b.dataset.in+', за сутки';
+  var sbs=$$('.sb',se),seP=$('#seP'),seW=$('#seW'),seM=$('#seM'),pk=$('#pkG'),pkOut=$('#pkOut'),pkRooms=$('#pkRooms'),go=$('a.btn',se),cur=0,sel=null;
+  var ROOMS=['','Хватит одного номера','Два номера — это коттедж целиком','Три номера: коттедж и ещё один номер','Четыре номера — два коттеджа','Пять номеров: два коттеджа и ещё один номер','Шесть номеров — вся база'];
+  function rooms(){return pk?Math.ceil(Math.min(MAXG,Math.max(1,+pk.value||1))/4):1}
+  function draw(quiet){var n=rooms(),p=+sel.dataset.p*n;
+    seM.textContent=(n>1?n+NB+plural(n,'номер','номера','номеров'):'Номер')+' в'+NB+sel.dataset.in+', за сутки';
     if(quiet){seP.textContent=money(p);seW.textContent=money(p*7)}else{tween(seP,cur,p);tween(seW,cur*7,p*7)}cur=p}
+  function pick(b,quiet){sel=b;sbs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw(quiet)}
+  function guests(quiet){var g=Math.min(MAXG,Math.max(1,+pk.value||1));
+    pk.style.setProperty('--p',((g-1)/(MAXG-1)*100)+'%');pkOut.textContent=g;pk.setAttribute('aria-valuetext',g+' '+plural(g,'гость','гостя','гостей'));
+    pkRooms.textContent=ROOMS[rooms()];if(go)go.href='bron.html?g='+g+'#bform';draw(quiet)}
   sbs.forEach(function(b){b.onclick=function(){pick(b)}});
-  var now=sbs.filter(function(b){return +b.dataset.m===today.getMonth()})[0]||sbs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0]||sbs[0];
-  pick(now,true);
+  sel=sbs.filter(function(b){return +b.dataset.m===today.getMonth()})[0]||sbs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0]||sbs[0];
+  pick(sel,true);
+  if(pk){pk.addEventListener('input',function(){guests()});guests(true)}
 })();
 
 /* быстрый расчёт на главной → страница бронирования с теми же датами */
