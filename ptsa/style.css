@@ -1041,3 +1041,26 @@ h1,h2,h3,h4{overflow-wrap:break-word}
 }
 @media (max-width:600px){.cta__actions .btn{min-width:0;width:100%}}
 @media (max-width:420px){.ind,.ind:nth-child(even){grid-template-columns:minmax(0,1fr)}.ind__body{min-width:0;padding:22px 18px}.ind__body .btn{width:100%}}
+
+/* v34: реальные фото клиента — портретные кадры, блок команды */
+.gallery img.pos-top{object-position:50% 22%}
+.team{margin-top:56px;display:grid;grid-template-columns:minmax(220px,.8fr) 2.2fr;gap:32px;align-items:start}
+.team__head h3{font-size:24px;line-height:1.2;margin:8px 0 12px}
+.team__head p:last-child{color:var(--muted,#9aa3b2);line-height:1.6}
+.gallery--team{margin-top:0}
+.gallery--team figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.gallery--team img{height:360px}
+.gallery--team figcaption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+@media (max-width:900px){
+  .team{grid-template-columns:1fr;gap:18px}
+  .gallery--team{grid-template-columns:1fr 1fr}
+  .gallery--team figure:last-child{grid-column:1/-1}
+  .gallery--team figure:last-child img{height:260px}
+  .gallery--team img{height:300px}
+}
+@media (max-width:600px){
+  .gallery--tall img{height:220px}
+  .gallery--team img{height:240px}
+  .gallery--team figure:last-child img{height:220px}
+}
+@media (max-width:420px){.team__head h3{font-size:20px}}
