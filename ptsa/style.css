@@ -1064,3 +1064,6 @@ h1,h2,h3,h4{overflow-wrap:break-word}
   .gallery--team figure:last-child img{height:220px}
 }
 @media (max-width:420px){.team__head h3{font-size:20px}}
+
+/* Монтаж: 3 вертикальных фото + широкий коллаж на всю ширину */
+.gallery--montazh .gallery__wide{grid-column:1/-1;height:auto;aspect-ratio:1280/590;object-fit:cover}
