@@ -92,8 +92,9 @@ $$('.rev.long').forEach(function(r){
   m.onclick=function(){var o=!r.classList.contains('open');b.style.setProperty('--full',b.scrollHeight+'px');r.classList.toggle('open',o);m.setAttribute('aria-expanded',o);m.textContent=o?'Свернуть':'Читать целиком'};
 });
 
-/* общее для расчётов: цена за номер в сутки по месяцу (май–октябрь), номер — до 4 гостей */
-var RATE={4:4000,5:6000,6:7000,7:8000,8:5000,9:4000},MAXG=24;
+/* общее для расчётов: цена за номер в сутки по месяцу (май–октябрь).
+   В номере до четырёх гостей по одной цене; пятому — дополнительное место за 2 000 ₽ в сутки (в номере не больше одного). */
+var RATE={4:4000,5:6000,6:7000,7:8000,8:5000,9:4000},MAXG=24,CAP=4,EXTRA=2000,REF=8000;
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function parse(v){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return null;var d=new Date(+m[1],+m[2]-1,+m[3]);return d.getMonth()===+m[2]-1?d:null}
 function add(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
@@ -104,6 +105,13 @@ function plural(n,a,b,c){var m=n%100,k=n%10;return (m>10&&m<20)?c:k===1?a:(k>1&&
 function money(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB)+NB+'₽'}
 function nightsOf(a,b){return Math.round((b-a)/864e5)}
 function stay(a,nights){var sum=0,ok=true;for(var i=0;i<nights;i++){var r=RATE[add(a,i).getMonth()];if(r)sum+=r;else ok=false}return {sum:sum,priced:ok}}
+/* самый выгодный вариант для g гостей: n номеров и e доп. мест. perRoom — цена одного номера за весь срок.
+   При равной цене берём больше номеров: так просторнее. */
+function plan(g,perRoom,nights){var best=null;
+  for(var n=Math.ceil(g/CAP);n>=Math.ceil(g/(CAP+1));n--){var e=Math.max(0,g-CAP*n),t=n*perRoom+e*EXTRA*nights;if(!best||t<best.t)best={n:n,e:e,t:t}}
+  return best}
+function roomsTxt(n){return n+NB+plural(n,'номер','номера','номеров')}
+function extrasTxt(e){return e===1?'доп.'+NB+'место':e+NB+'доп.'+NB+plural(e,'место','места','мест')}
 var today=new Date();today.setHours(0,0,0,0);
 /* по умолчанию — ближайший сезон: через неделю, если она попадает в май–октябрь, иначе 10 июня */
 var d0=add(today,7);
@@ -121,14 +129,15 @@ function tween(el,from,to){
   var se=$('#season');if(!se)return;
   var sbs=$$('.sb',se),seP=$('#seP'),seW=$('#seW'),seM=$('#seM'),pk=$('#pkG'),pkOut=$('#pkOut'),pkRooms=$('#pkRooms'),go=$('a.btn',se),cur=0,sel=null;
   var ROOMS=['','Хватит одного номера','Два номера — это коттедж целиком','Три номера: коттедж и ещё один номер','Четыре номера — два коттеджа','Пять номеров: два коттеджа и ещё один номер','Шесть номеров — вся база'];
-  function rooms(){return pk?Math.ceil(Math.min(MAXG,Math.max(1,+pk.value||1))/4):1}
-  function draw(quiet){var n=rooms(),p=+sel.dataset.p*n;
-    seM.textContent=(n>1?n+NB+plural(n,'номер','номера','номеров'):'Номер')+' в'+NB+sel.dataset.in+', за сутки';
+  function g(){return pk?Math.min(MAXG,Math.max(1,+pk.value||1)):CAP}
+  function draw(quiet){var r=plan(g(),+sel.dataset.p,1),p=r.t;
+    pkRooms.textContent=r.e?(r.n===1?'Один номер и дополнительное место':ROOMS[r.n]+', плюс '+(r.e===1?'дополнительное место':extrasTxt(r.e))):ROOMS[r.n];
+    seM.textContent=(r.n>1?roomsTxt(r.n):'Номер')+(r.e?' и '+extrasTxt(r.e):'')+' в'+NB+sel.dataset.in+', за сутки';
     if(quiet){seP.textContent=money(p);seW.textContent=money(p*7)}else{tween(seP,cur,p);tween(seW,cur*7,p*7)}cur=p}
   function pick(b,quiet){sel=b;sbs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw(quiet)}
-  function guests(quiet){var g=Math.min(MAXG,Math.max(1,+pk.value||1));
-    pk.style.setProperty('--p',((g-1)/(MAXG-1)*100)+'%');pkOut.textContent=g;pk.setAttribute('aria-valuetext',g+' '+plural(g,'гость','гостя','гостей'));
-    pkRooms.textContent=ROOMS[rooms()];if(go)go.href='bron.html?g='+g+'#bform';draw(quiet)}
+  function guests(quiet){var n=g();
+    pk.style.setProperty('--p',((n-1)/(MAXG-1)*100)+'%');pkOut.textContent=n;pk.setAttribute('aria-valuetext',n+' '+plural(n,'гость','гостя','гостей'));
+    if(go)go.href='bron.html?g='+n+'#bform';draw(quiet)}
   sbs.forEach(function(b){b.onclick=function(){pick(b)}});
   sel=sbs.filter(function(b){return +b.dataset.m===today.getMonth()})[0]||sbs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0]||sbs[0];
   pick(sel,true);
@@ -144,10 +153,10 @@ function tween(el,from,to){
     var a=parse(qIn.value),b=parse(qOut.value);
     if(!a||a<today){a=today;if(fix)qIn.value=iso(a)}
     if(fix)qOut.min=iso(add(a,1));if(!b||b<=a){b=add(a,3);if(fix)qOut.value=iso(b)}
-    var n=nightsOf(a,b),rooms=Math.ceil(g/4),s=stay(a,n),tot=s.sum*rooms;
+    var n=nightsOf(a,b),s=stay(a,n),r=plan(g,s.priced?s.sum:n*REF,n),tot=r.t;
     $('#qG').textContent=g;$('#qGv').value=g;
     $$('[data-q]',q).forEach(function(x){x.disabled=+x.dataset.q<0?g<=1:g>=MAXG});
-    $('#qN').textContent=n+NB+plural(n,'ночь','ночи','ночей')+(rooms>1?', '+rooms+NB+plural(rooms,'номер','номера','номеров'):'');
+    $('#qN').textContent=n+NB+plural(n,'ночь','ночи','ночей')+(r.n>1||r.e?', '+roomsTxt(r.n)+(r.e?' + '+extrasTxt(r.e):''):'');
     if(!s.priced){$('#qT')._tw=($('#qT')._tw||0)+1;$('#qT').textContent='по запросу';last=null}
     else{if(last==null)$('#qT').textContent=money(tot);else tween($('#qT'),last,tot);last=tot}
     return {a:a,b:b};
@@ -158,17 +167,107 @@ function tween(el,from,to){
   calc(true);
 })();
 
+/* «живые фото»: короткие ролики без звука играют по кругу, только пока видны на экране */
+(function(){
+  var cl=$$('video.clip');if(!cl.length)return;
+  function go(v){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  cl.forEach(function(v){var from=+v.dataset.from||0,b=v.parentNode.querySelector('.clip-b'),name=b?b.dataset.n:'';
+    v.addEventListener('ended',function(){v.currentTime=from;go(v)});
+    v.addEventListener('loadedmetadata',function(){if(from&&v.currentTime<from)v.currentTime=from});
+    if(!b)return;
+    function sync(){var off=v.paused;b.classList.toggle('off',off);b.setAttribute('aria-label',(off?'Включить видео «':'Остановить видео «')+name+'»')}
+    v.addEventListener('play',sync);v.addEventListener('pause',sync);sync();
+    b.onclick=function(){if(v.paused){v._user='on';go(v)}else{v._user='off';v.pause()}}});
+  if(!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){var v=en.target;
+    if(en.isIntersecting){if(v._user==='on'||(!CALM&&v._user!=='off'))go(v)}else v.pause()})},{threshold:.35});
+  cl.forEach(function(v){io.observe(v)});
+})();
+
+/* номера: вкладки «Номер 1…6», у каждого свои фото */
+(function(){
+  var tl=$('.rtabs');if(!tl)return;
+  var tabs=$$('[role=tab]',tl);
+  function sel(k,focus){
+    tabs.forEach(function(t,n){var on=n===k,pn=$('#'+t.getAttribute('aria-controls'));t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;pn.hidden=!on;
+      if(on){var r=$('.hgal-rail',pn);if(r){r.scrollLeft=0;r.dispatchEvent(new Event('scroll'))}}});
+    if(focus)tabs[k].focus()}
+  tabs.forEach(function(t,n){t.onclick=function(){sel(n);if(history.replaceState)history.replaceState(null,'','#'+t.getAttribute('aria-controls'))}});
+  tl.addEventListener('keydown',function(e){var k=tabs.indexOf(document.activeElement);if(k<0)return;
+    var m={ArrowRight:k+1,ArrowLeft:k-1,Home:0,End:tabs.length-1}[e.key];if(m==null)return;e.preventDefault();sel((m+tabs.length)%tabs.length,true)});
+  function fromHash(){var h=/^#nomer-(\d)$/.exec(location.hash);if(h&&tabs[h[1]-1]){sel(h[1]-1);$('#nomer').scrollIntoView()}}
+  fromHash();window.addEventListener('hashchange',fromHash);
+})();
+
+/* прогулка от первого лица: по «Вперёд» видео идёт до следующей остановки и останавливается */
+$$('.walk').forEach(function(w){
+  var v=$('video',w),img=$('.walk-img',w),S=JSON.parse(w.dataset.stops),END=+w.dataset.end,L=S.length-1,
+      cap=$('.walk-cap b',w),sub=$('.walk-cap span',w),cnt=$('.walk-n',w),go=$('.walk-go',w),gt=$('.walk-t',go),bar=$('.walk-bar i',w),
+      btns=$$('.walk-steps button',w),list=$('.walk-steps',w),all=$('.walk-all',w),re=$('.walk-re',w);
+  var i=0,dest=0,target=0,mode='idle',toEnd=false,raf=0,broken=false,stuck=0,want=null;   // mode: idle | go | pause
+  /* перемотка: пока у ролика нет данных, запоминаем время и перематываем, когда они придут */
+  function seek(t){want=t;if(v.readyState>=1){try{v.currentTime=t}catch(e){}want=null}}
+  function plain(s){return s.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ')}
+  function setCap(h,p){cap.innerHTML=h;sub.innerHTML=p}
+  function setBar(t){bar.style.transform='scaleX('+Math.max(0,Math.min(1,t/END))+')'}
+  function mark(k){
+    btns.forEach(function(b,n){b.setAttribute('aria-current',n===k?'step':'false');b.classList.toggle('done',n<k)});
+    cnt.textContent=(k+1)+' из '+S.length;
+    var li=btns[k]&&btns[k].parentNode;
+    if(li&&list.scrollWidth>list.clientWidth+4)list.scrollTo({left:li.offsetLeft-(list.clientWidth-li.offsetWidth)/2,behavior:CALM?'auto':'smooth'})}
+  function label(){var t,l;
+    if(mode==='go'){t='Пауза';l='Пауза'}else if(mode==='pause'){t='Дальше';l='Продолжить'}
+    else if(i>=L){t='Ещё раз';l='Пройти ещё раз'}else{t='Вперёд';l='Вперёд: '+plain(S[i+1].h)}
+    gt.textContent=t;go.setAttribute('aria-label',l);
+    w.classList.toggle('moving',mode==='go');w.classList.toggle('paused',mode==='pause');w.classList.toggle('end',mode==='idle'&&i>=L)}
+  function arrive(k){cancelAnimationFrame(raf);clearTimeout(stuck);mode='idle';i=k;img.src=S[k].img;w.classList.remove('live');setCap(S[k].h,S[k].p);mark(k);setBar(S[k].t);label()}
+  function tick(){var t=v.currentTime;setBar(t);
+    if(toEnd){var k=0;for(var n=0;n<=L;n++)if(S[n].t<=t+.05)k=n;if(k!==i){i=k;setCap(S[k].h,S[k].p);mark(k)}}
+    if(want==null&&(t>=target-.04||v.ended)){v.pause();arrive(dest);return}
+    raf=requestAnimationFrame(tick)}
+  function run(){mode='go';label();
+    if(broken){arrive(dest);return}
+    v.preload='auto';var p;try{p=v.play()}catch(e){p=null}
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+    if(p&&p.catch)p.catch(function(e){if(e&&e.name==='AbortError')return;broken=true;if(mode==='go')arrive(dest)});
+    /* видео долго не грузится (медленная связь) — показываем следующую остановку картинкой, а в следующий раз попробуем снова */
+    clearTimeout(stuck);stuck=setTimeout(function(){if(mode==='go'&&!w.classList.contains('live')){v.pause();arrive(dest)}},9000)}
+  function start(k,end){
+    dest=k;toEnd=end;target=end?END:S[k].t;
+    var pre=new Image();pre.src=S[k].img;
+    if(want!=null||Math.abs(v.currentTime-S[i].t)>.25)seek(S[i].t);
+    if(!end)setCap(S[k].h,'Идём…');
+    run()}
+  function jump(k){cancelAnimationFrame(raf);clearTimeout(stuck);v.pause();w.classList.remove('buf');seek(S[k].t);arrive(k)}
+  v.addEventListener('loadedmetadata',function(){if(want!=null)seek(want)});
+  v.addEventListener('playing',function(){w.classList.remove('buf');if(mode==='go'){clearTimeout(stuck);w.classList.add('live')}});
+  v.addEventListener('waiting',function(){if(mode==='go')w.classList.add('buf')});
+  v.addEventListener('error',function(){broken=true;if(mode!=='idle')arrive(dest)});
+  go.onclick=function(){
+    if(mode==='go'){v.pause();cancelAnimationFrame(raf);clearTimeout(stuck);w.classList.remove('buf');mode='pause';label();return}
+    if(mode==='pause'){run();return}
+    if(i>=L){jump(0);return}
+    start(i+1,false)};
+  all.onclick=function(){if(mode==='go'&&toEnd)return;if(i>=L&&mode!=='pause')jump(0);dest=L;toEnd=true;target=END;run()};
+  re.onclick=function(){jump(0)};
+  btns.forEach(function(b,n){b.onclick=function(){jump(n)}});
+  /* заранее подгружаем начало ролика, когда прогулка рядом с экраном */
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){if(v.preload==='none')v.preload='metadata';io.disconnect()}},{rootMargin:'300px'});io.observe(w)}
+  label();
+});
+
 /* калькулятор на странице бронирования */
 var dIn=$('#dIn'),dOut=$('#dOut');
 if(!dIn)return;
 var st={ad:2,ch:0};
 dIn.min=iso(today);dIn.value=iso(d0);dOut.value=iso(add(d0,5));dOut.min=iso(add(d0,1));
-/* даты и число гостей из быстрого расчёта на главной */
+/* даты, число гостей и кровать из других страниц */
 (function(){
-  var m=/[?&]in=([\d-]+)/.exec(location.search),o=/[?&]out=([\d-]+)/.exec(location.search),gg=/[?&]g=(\d+)/.exec(location.search);
+  var m=/[?&]in=([\d-]+)/.exec(location.search),o=/[?&]out=([\d-]+)/.exec(location.search),gg=/[?&]g=(\d+)/.exec(location.search),bb=/[?&]b=(double|twin)/.exec(location.search);
   var a=m&&parse(m[1]),b=o&&parse(o[1]);
   if(a&&b&&a>=today&&b>a&&nightsOf(a,b)<=365){dIn.value=iso(a);dOut.value=iso(b);dOut.min=iso(add(a,1))}
   if(gg){var n=+gg[1];if(n>=1&&n<=MAXG)st.ad=n}
+  if(bb){var r=$('input[name=bed][data-b='+bb[1]+']');if(r)r.checked=true}
 })();
 var msg='',lastTotal=null,sTotal=$('#sTotal');
 sTotal.addEventListener('animationend',function(){sTotal.classList.remove('bump')});
@@ -176,34 +275,37 @@ function calc(fix){
   var a=parse(dIn.value),b=parse(dOut.value),gh=$('#gHint'),dh=$('#dHint');gh.textContent='';dh.textContent='';
   if(!a||a<today){a=today;if(fix)dIn.value=iso(a)}
   if(fix)dOut.min=iso(add(a,1));if(!b||b<=a){b=add(a,3);if(fix)dOut.value=iso(b)}
-  var nights=nightsOf(a,b),tot=st.ad+st.ch,rooms=Math.ceil(tot/4);
-  var s=stay(a,nights),sum=s.sum,priced=s.priced;
-  if(rooms>1)gh.textContent='В номере четыре места, поэтому для вашей компании посчитано '+rooms+' '+plural(rooms,'номер','номера','номеров')+'.'+(rooms===2?' Это коттедж целиком.':'');
-  if(!priced)dh.textContent='На эти даты цен в прайсе нет: он действует с мая по октябрь. Стоимость скажут хозяева.';
-  else if(nights<3)dh.textContent='В объявлениях базы указан минимальный срок — трое суток. Про короткий заезд спросите у хозяев.';
+  var nights=nightsOf(a,b),tot=st.ad+st.ch,s=stay(a,nights),priced=s.priced,r=plan(tot,priced?s.sum:nights*REF,nights),n=r.n,e=r.e;
+  if(e)gh.textContent='В номере четыре места, для пятого гостя ставим дополнительное: плюс 2'+NB+'000'+NB+'₽ в сутки. Самый выгодный вариант для вас: '+(n===1?'один номер и доп.'+NB+'место':roomsTxt(n)+' и '+extrasTxt(e))+'.';
+  else if(n>1)gh.textContent='В номере до четырёх гостей, поэтому для вашей компании посчитано '+roomsTxt(n)+(n===2?'. Это коттедж целиком.':'.');
+  if(!priced)dh.textContent='На эти даты в прайсе цен нет: он действует с мая по октябрь. Стоимость подскажем по телефону.';
+  else if(nights<3)dh.textContent='Минимальный срок проживания — трое суток. При необходимости согласуйте по телефону.';
   $$('[data-st]').forEach(function(x){var k=x.dataset.st,d=+x.dataset.d;x.disabled=d<0?(k==='ad'?st.ad<=1:st.ch<=0):(st.ad+st.ch>=MAXG)});
   $('#ad').textContent=st.ad;$('#ch').textContent=st.ch;
-  var nt=nights+' '+plural(nights,'ночь','ночи','ночей');
+  var nt=nights+NB+plural(nights,'ночь','ночи','ночей');
   $('#nightsLbl').textContent=nt;
   var guests=st.ad+' '+plural(st.ad,'взрослый','взрослых','взрослых')+(st.ch?', '+st.ch+' '+plural(st.ch,'ребёнок','ребёнка','детей'):'');
   var acts=$$('input[name=act]:checked').map(function(i){return i.value}),pet=$('#pet').checked,bed=$('input[name=bed]:checked').value;
-  var total=sum*rooms;
+  var ex=e*EXTRA*nights,total=s.sum*n+ex,r0=RATE[a.getMonth()],pre=priced&&r0?r0*n+e*EXTRA:0;
   $('#sDates').textContent=short(a)+' — '+short(b)+', '+nt;
   $('#sGuests').textContent=guests;
-  $('#sRooms').textContent=rooms+(rooms===2?' (коттедж целиком)':'');
-  $('#sStay').textContent=priced?money(sum)+(rooms>1?' × '+rooms:''):'по запросу';
+  $('#sRooms').textContent=n+(n===2?' (коттедж целиком)':'');
+  $('#sStay').textContent=priced?money(s.sum)+(n>1?' × '+n:''):'по запросу';
+  $('#sExRow').hidden=!e;$('#sExL').textContent=e===1?'Доп. место':'Доп. места, '+e;$('#sEx').textContent=priced?money(ex):'по запросу';
   $('#sActRow').hidden=!acts.length;$('#sAct').textContent=acts.join(', ');
   $('#sPetRow').hidden=!pet;
   var totalText=priced?money(total):'По запросу';
   if(lastTotal!==null&&lastTotal!==totalText&&!CALM){sTotal.classList.remove('bump');void sTotal.offsetWidth;sTotal.classList.add('bump')}
   sTotal.textContent=totalText;lastTotal=totalText;
+  $('#sPre').textContent=pre?money(pre):'по запросу';
+  function sp(x){return x.replace(/ /g,' ')}
   msg='Здравствуйте! Хочу забронировать отдых на базе «Сириус».\n\n'+
-      '• Заезд '+ru(a)+', выезд '+ru(b)+' ('+nt+')\n'+
+      '• Заезд '+ru(a)+', выезд '+ru(b)+' ('+sp(nt)+')\n'+
       '• Гости: '+guests+'\n'+
-      '• Номеров: '+rooms+(rooms===2?' (коттедж целиком)':'')+', в спальне — '+bed+'\n'+
+      '• Номеров: '+n+(n===2?' (коттедж целиком)':'')+(e?', доп. мест: '+e:'')+', в спальне — '+bed+'\n'+
       (pet?'• С питомцем\n':'')+
       (acts.length?'• Интересны экскурсии: '+acts.join(', ')+'\n':'')+
-      (priced?'\nРасчёт на сайте: '+money(total).replace(/ /g,' ')+'.\n':'\n')+
+      (priced?'\nРасчёт на сайте: '+sp(money(total))+', предоплата — '+sp(money(pre))+'.\n':'\n')+
       'Подскажите, свободны ли даты и точную стоимость?';
   $('#waBtn').href='https://wa.me/79280358882?text='+encodeURIComponent(msg);
 }
