@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cormorant-600n-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=1796920990">
+<link rel="stylesheet" href="css/site.css?v=1796927730">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -111,16 +111,17 @@
    <p class="err full fld" id="f-err" role="alert"></p>
    <fieldset class="fld"><legend>Взрослые</legend><div class="step" data-k="ad"><button type="button" aria-label="Меньше взрослых">−</button><output aria-live="polite">2</output><button type="button" aria-label="Больше взрослых">+</button></div></fieldset>
    <fieldset class="fld"><legend>Дети</legend><div class="step" data-k="ch"><button type="button" aria-label="Меньше детей">−</button><output aria-live="polite">0</output><button type="button" aria-label="Больше детей">+</button></div></fieldset>
-   <div class="fld"><label for="f-room">Номер</label><select id="f-room" name="room"><option value="any">Любой свободный</option><option value="1">№1 · 40 м² · до 5 гостей</option><option value="2">№2 · 36 м² · вид на горы</option><option value="3">№3 · 38 м² · рабочий стол</option><option value="4">№4 · 36 м² · две кровати</option></select></div>
+   <div class="fld"><label for="f-room">Номер</label><select id="f-room" name="room"><option value="any">Любой свободный</option><option value="1">№1 · 40 м² · до 5 гостей</option><option value="2">№2 · 36 м² · вид на горы</option><option value="3">№3 · 38 м² · рабочий стол</option><option value="4">№4 · 38 м² · в серых тонах</option></select></div>
    <fieldset class="fld"><legend>Машин</legend><div class="step" data-k="car"><button type="button" aria-label="Меньше машин">−</button><output aria-live="polite">1</output><button type="button" aria-label="Больше машин">+</button></div></fieldset>
    <p class="note full fld" id="f-hint" style="color:var(--gold2);font-weight:600"></p>
+   <label class="check full"><input type="checkbox" id="f-twin" name="twin"><span><b>Нужны раздельные кровати</b><br><span class="note">Большую кровать расставим на две отдельные — можно в любом номере</span></span></label>
    <label class="check full"><input type="checkbox" id="f-late" name="late"><span><b>Приедем поздно вечером или ночью</b><br><span class="note">Заселитесь сами по кодам — документы и оплату нужно прислать заранее</span></span></label>
    <div class="late full" id="late-box" hidden>
     <b>Как пройдёт поздний заезд</b>
     <ol><li>Оксана подтвердит бронь и попросит заранее прислать документы на всех гостей и оплату.</li><li>Оформит заезд дистанционно, до вашего приезда — откладывать его до утра нельзя.</li><li>Пришлёт коды — и вы спокойно заедете сами, в любое время ночи.</li></ol>
    </div>
    <div class="fld full"><label for="f-name">Как к вам обращаться</label><input type="text" id="f-name" name="name" autocomplete="given-name" maxlength="40" placeholder="Имя"></div>
-   <div class="fld full"><label for="f-note">Пожелания</label><textarea id="f-note" name="note" maxlength="300" placeholder="Например: две раздельные кровати, ранний заезд, нужны отчётные документы"></textarea></div>
+   <div class="fld full"><label for="f-note">Пожелания</label><textarea id="f-note" name="note" maxlength="300" placeholder="Например: ранний заезд, детская кроватка, нужны отчётные документы"></textarea></div>
   </form>
 
   <aside class="sum" aria-label="Ваша заявка">
@@ -157,7 +158,8 @@
    <details><summary>Нужна ли предоплата?</summary><p>При брони напрямую — нет. Оплата при заселении любым удобным способом. Если приезжаете ночью, оплату и документы нужно прислать заранее.</p></details>
    <details><summary>Где оставить машину?</summary><p>Во дворе отеля — закрытая огороженная парковка рядом с номерами, бесплатно. Заезд асфальтированный, прямо с трассы. Если машин несколько — предупредите заранее.</p></details>
    <details><summary>Не шумно ли у трассы?</summary><p>Гости пишут, что в номере тихо и дорога не мешает спать — даже с открытым окном. Утром после восьми движение слышно, если окно открыто.</p></details>
-   <details><summary>Сколько человек помещается в номере?</summary><p>В студиях №2, №3 и №4 — до четырёх гостей (двуспальная кровать и раскладной диван), в студии №1 — до пяти. Большой компании можно занять несколько номеров рядом.</p></details>
+   <details><summary>Сколько человек помещается в номере?</summary><p>В студиях №2, №3 и №4 — до четырёх гостей (большая кровать и раскладной диван), в студии №1 — до пяти: там ещё две односпальные кровати. Большой компании можно занять несколько номеров рядом.</p></details>
+   <details><summary>Можно ли раздельные кровати?</summary><p>Да, в любом номере. Кровати у нас спринг-бокс: большую двуспальную по запросу расставляем на две отдельные односпальные. Отметьте это в заявке или скажите хозяйке при бронировании.</p></details>
    <details><summary>Есть ли завтраки?</summary><p>Питание не входит в стоимость, но в каждом номере своя кухня с посудой, чаем и кофе, а в шаговой доступности — продуктовый магазин и кафе.</p></details>
    <details><summary>Можно ли с животными?</summary><p>К сожалению, проживание с животными не предусмотрено.</p></details>
    <details><summary>Даёте ли документы для командировки?</summary><p>Да, отчётные документы предоставляются — напишите об этом в пожеланиях к заявке.</p></details>
@@ -199,7 +201,7 @@
     </ul>
    </div>
   </div>
-  <div class="ftr-b"><span>© 2026 Мини-отель «Подкумок»</span><span>Демо-версия сайта · фото и отзывы гостей — с Яндекс Карт</span></div>
+  <div class="ftr-b"><span>© 2025–2026 Мини-отель «Подкумок»</span><span>Фото и отзывы гостей — с Яндекс Карт</span></div>
  </div>
 </footer>
 
@@ -216,6 +218,6 @@
  <div class="lb-c" aria-live="polite"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/site.js?v=1796920990"></script>
+<script src="js/site.js?v=1796927730"></script>
 </body>
 </html>

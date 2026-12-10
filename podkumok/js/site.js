@@ -32,6 +32,19 @@
     setTimeout(function () {
       rv.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top < window.innerHeight && r.bottom > 0) e.classList.add('in'); });
     }, 600);
+    /* вторая страховка: если наблюдатель где-то не сработал, показываем всё, до чего уже долистали */
+    var pend = rv.slice(), tick = false;
+    var sweepRv = function () {
+      tick = false; var h = window.innerHeight;
+      pend = pend.filter(function (e) {
+        if (e.classList.contains('in')) return false;
+        var r = e.getBoundingClientRect();
+        if ((r.width || r.height) && r.top < h * 0.97) { e.classList.add('in'); return false; }
+        return true;
+      });
+    };
+    window.addEventListener('scroll', function () { if (!tick && pend.length) { tick = true; requestAnimationFrame(sweepRv); } }, { passive: true });
+    window.addEventListener('resize', sweepRv); window.addEventListener('pageshow', sweepRv);
   } else showAll();
 
   /* лайтбокс */
@@ -154,9 +167,9 @@
   /* бронирование */
   var form = $('#bform');
   if (form) {
-    var ROOMS = { any: { n: 'Любой свободный', cap: 5 }, 1: { n: 'Студия №1, 40 м²', cap: 5 }, 2: { n: 'Студия №2, 36 м²', cap: 4 }, 3: { n: 'Студия №3, 38 м²', cap: 4 }, 4: { n: 'Студия №4, 36 м²', cap: 4 } };
+    var ROOMS = { any: { n: 'Любой свободный', cap: 5 }, 1: { n: 'Студия №1, 40 м²', cap: 5 }, 2: { n: 'Студия №2, 36 м²', cap: 4 }, 3: { n: 'Студия №3, 38 м²', cap: 4 }, 4: { n: 'Студия №4, 38 м²', cap: 4 } };
     var PMIN = 3500, PMAX = 4500;
-    var fin = $('#f-in'), fout = $('#f-out'), room = $('#f-room'), late = $('#f-late'), name = $('#f-name'), note = $('#f-note');
+    var fin = $('#f-in'), fout = $('#f-out'), room = $('#f-room'), late = $('#f-late'), twin = $('#f-twin'), name = $('#f-name'), note = $('#f-note');
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
     var parse = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return null; var d = new Date(+m[1], +m[2] - 1, +m[3]); return (d.getMonth() === +m[2] - 1) ? d : null; };
@@ -174,7 +187,7 @@
     var KEY = 'podkumok-zayavka', ready = false;
     function save() {
       if (!ready) return;
-      try { sessionStorage.setItem(KEY, JSON.stringify({ i: fin.value, o: fout.value, c: cnt, r: room.value, l: late.checked, n: name.value, t: note.value })); } catch (e) { /* хранилище недоступно — не страшно */ }
+      try { sessionStorage.setItem(KEY, JSON.stringify({ i: fin.value, o: fout.value, c: cnt, r: room.value, l: late.checked, w: twin.checked, n: name.value, t: note.value })); } catch (e) { /* хранилище недоступно — не страшно */ }
     }
     try {
       var st = JSON.parse(sessionStorage.getItem(KEY) || 'null');
@@ -183,7 +196,7 @@
         if (si && so && si >= today && so > si) { fin.value = st.i; fout.value = st.o; }
         ['ad', 'ch', 'car'].forEach(function (k) { var v = st.c && st.c[k]; if (v === +v && v >= lim[k][0] && v <= lim[k][1]) cnt[k] = v; });
         if (ROOMS[st.r]) room.value = st.r;
-        late.checked = !!st.l;
+        late.checked = !!st.l; twin.checked = !!st.w;
         name.value = String(st.n || '').slice(0, 40); note.value = String(st.t || '').slice(0, 300);
       }
     } catch (e) { /* повреждённые данные — начинаем с чистой формы */ }
@@ -244,6 +257,7 @@
       L.push('Гости: ' + $('#s-guests').textContent);
       L.push('Номер: ' + (room.value === 'any' ? 'любой свободный' : r.n) + (rooms > 1 ? ' (нужно номеров: ' + rooms + ')' : ''));
       if (cnt.car) L.push('Машин: ' + cnt.car);
+      if (twin.checked) L.push('Кровати: расставить большую кровать на две отдельные');
       if (late.checked) L.push('Приедем поздно вечером или ночью — документы и оплату пришлём заранее');
       if (note.value.trim()) L.push('Пожелания: ' + note.value.trim());
       if (name.value.trim()) L.push('Меня зовут ' + name.value.trim());
