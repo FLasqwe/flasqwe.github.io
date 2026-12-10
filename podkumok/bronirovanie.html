@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cormorant-600n-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=1796764453">
+<link rel="stylesheet" href="css/site.css?v=1796920990">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -111,13 +111,13 @@
    <p class="err full fld" id="f-err" role="alert"></p>
    <fieldset class="fld"><legend>Взрослые</legend><div class="step" data-k="ad"><button type="button" aria-label="Меньше взрослых">−</button><output aria-live="polite">2</output><button type="button" aria-label="Больше взрослых">+</button></div></fieldset>
    <fieldset class="fld"><legend>Дети</legend><div class="step" data-k="ch"><button type="button" aria-label="Меньше детей">−</button><output aria-live="polite">0</output><button type="button" aria-label="Больше детей">+</button></div></fieldset>
-   <div class="fld"><label for="f-room">Номер</label><select id="f-room" name="room"><option value="any">Любой свободный</option><option value="1">№1 · 40 м² · до 5 гостей</option><option value="2">№2 · 36 м² · две кровати</option><option value="3">№3 · 36 м² · вид на горы</option><option value="4">№4 · 38 м² · рабочий стол</option></select></div>
+   <div class="fld"><label for="f-room">Номер</label><select id="f-room" name="room"><option value="any">Любой свободный</option><option value="1">№1 · 40 м² · до 5 гостей</option><option value="2">№2 · 36 м² · вид на горы</option><option value="3">№3 · 38 м² · рабочий стол</option><option value="4">№4 · 36 м² · две кровати</option></select></div>
    <fieldset class="fld"><legend>Машин</legend><div class="step" data-k="car"><button type="button" aria-label="Меньше машин">−</button><output aria-live="polite">1</output><button type="button" aria-label="Больше машин">+</button></div></fieldset>
    <p class="note full fld" id="f-hint" style="color:var(--gold2);font-weight:600"></p>
    <label class="check full"><input type="checkbox" id="f-late" name="late"><span><b>Приедем поздно вечером или ночью</b><br><span class="note">Заселитесь сами по кодам — документы и оплату нужно прислать заранее</span></span></label>
    <div class="late full" id="late-box" hidden>
     <b>Как пройдёт поздний заезд</b>
-    <ol><li>Оксана подтвердит бронь и попросит заранее прислать документы и оплату.</li><li>Оформит заселение до вашего приезда — откладывать его до утра нельзя.</li><li>Пришлёт коды — и вы спокойно заедете сами, в любое время ночи.</li></ol>
+    <ol><li>Оксана подтвердит бронь и попросит заранее прислать документы на всех гостей и оплату.</li><li>Оформит заезд дистанционно, до вашего приезда — откладывать его до утра нельзя.</li><li>Пришлёт коды — и вы спокойно заедете сами, в любое время ночи.</li></ol>
    </div>
    <div class="fld full"><label for="f-name">Как к вам обращаться</label><input type="text" id="f-name" name="name" autocomplete="given-name" maxlength="40" placeholder="Имя"></div>
    <div class="fld full"><label for="f-note">Пожелания</label><textarea id="f-note" name="note" maxlength="300" placeholder="Например: две раздельные кровати, ранний заезд, нужны отчётные документы"></textarea></div>
@@ -151,7 +151,7 @@
  <div class="wrap">
   <div class="sec-head rv"><span class="eyebrow">Частые вопросы</span><h2>Перед тем как <em>бронировать</em></h2></div>
   <div class="faq rv">
-   <details><summary>Можно ли заселиться ночью?</summary><p>Да. Договоритесь с хозяйкой и заранее пришлите документы и оплату — она оформит заселение до вашего приезда и отправит коды. Вы спокойно заедете сами, хоть в три часа ночи.</p></details>
+   <details><summary>Можно ли заселиться ночью?</summary><p>Да. Договоритесь с хозяйкой и заранее пришлите документы на всех гостей и оплату — она оформит заезд дистанционно и отправит вам коды. Вы спокойно заедете сами, хоть в 3 часа ночи.</p></details>
    <details><summary>Когда оформляют документы?</summary><p>Сразу при заселении: хозяйка обязана поставить гостей на учёт без промедления, поэтому отложить оформление до утра нельзя. Днём Оксана встречает вас и оформляет на месте. При ночном заезде всё делается заранее.</p></details>
    <details><summary>Можно ли приехать без брони?</summary><p>Да, позвоните по номеру <a href="tel:+79283233610">+7 928 323-36-10</a> — даже если вы уже стоите у ворот. Днём Оксана приедет и заселит вас лично. Ночью договоритесь по телефону: вы присылаете документы и оплату, хозяйка — коды, и вы заселяетесь сами.</p></details>
    <details><summary>Нужна ли предоплата?</summary><p>При брони напрямую — нет. Оплата при заселении любым удобным способом. Если приезжаете ночью, оплату и документы нужно прислать заранее.</p></details>
@@ -216,6 +216,6 @@
  <div class="lb-c" aria-live="polite"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/site.js?v=1796764453"></script>
+<script src="js/site.js?v=1796920990"></script>
 </body>
 </html>

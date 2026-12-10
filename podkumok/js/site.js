@@ -154,7 +154,7 @@
   /* бронирование */
   var form = $('#bform');
   if (form) {
-    var ROOMS = { any: { n: 'Любой свободный', cap: 5 }, 1: { n: 'Студия №1, 40 м²', cap: 5 }, 2: { n: 'Студия №2, 36 м²', cap: 4 }, 3: { n: 'Студия №3, 36 м²', cap: 4 }, 4: { n: 'Студия №4, 38 м²', cap: 4 } };
+    var ROOMS = { any: { n: 'Любой свободный', cap: 5 }, 1: { n: 'Студия №1, 40 м²', cap: 5 }, 2: { n: 'Студия №2, 36 м²', cap: 4 }, 3: { n: 'Студия №3, 38 м²', cap: 4 }, 4: { n: 'Студия №4, 36 м²', cap: 4 } };
     var PMIN = 3500, PMAX = 4500;
     var fin = $('#f-in'), fout = $('#f-out'), room = $('#f-room'), late = $('#f-late'), name = $('#f-name'), note = $('#f-note');
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
