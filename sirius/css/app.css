@@ -780,3 +780,17 @@ use[href="#i-play"]{fill:currentColor;stroke-width:1}
 @media(max-width:340px){h3,.way b,.route b{font-size:.9rem;letter-spacing:-.02em}}
 /* двухстрочные кнопки — ровными строками, без одинокого слова */
 .btn{text-wrap:balance}
+
+/* политика обработки персональных данных */
+.doc{max-width:900px}
+.doc h2{margin:1.7em 0 .55em}
+.doc h2:first-child{margin-top:0}
+.doc p{margin:0 0 .8em;color:var(--body)}
+.doc ul{margin:0 0 1em;padding-left:1.25em;color:var(--body)}
+.doc li{margin:0 0 .5em}
+.doc li b{color:var(--ink)}
+.doc a{overflow-wrap:anywhere}
+.doc .upd{margin:1.6em 0 0;color:var(--ink2);font-size:14.5px}
+.bsum .pd{margin:14px 0 0}
+.ftr-bot a{color:#d5e2e5;text-decoration:underline;text-underline-offset:3px}
+.ftr-bot a:hover,.ftr-bot a[aria-current=page]{color:#fff}
